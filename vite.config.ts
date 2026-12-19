@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: '/NVA-DIGITAL-S/',
+    base: '/NVA-DIGITAL-HEALTH-SOLUTIONS/',
     plugins: [
       react(),
       tailwindcss(),
