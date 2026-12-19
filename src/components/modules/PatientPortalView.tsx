@@ -325,7 +325,7 @@ export function PatientPortalView({ currency, facilityName }: { currency: string
                 </select>
               </Field>
               <Field label="Currency & Billing Cycle" required>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <select
                     className={inputClass}
                     value={onboardForm.currency}

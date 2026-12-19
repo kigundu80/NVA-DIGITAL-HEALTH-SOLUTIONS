@@ -771,7 +771,7 @@ export function SuperAdminView({
                     max={Number(selectedPkg?.maxUsers || 25)}
                   />
 
-                  <div className="grid grid-cols-2 gap-2 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                     <Button size="sm" variant="outline" onClick={() => openEditFacModal(selectedFac)}>
                       <Pencil className="h-3.5 w-3.5" />
                       Edit Facility
@@ -1185,7 +1185,7 @@ export function SuperAdminView({
                 onChange={(e) => setEditingPkg({ ...editingPkg, annualPriceUgx: e.target.value })}
               />
             </Field>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="Max Users" required>
                 <input
                   type="number"

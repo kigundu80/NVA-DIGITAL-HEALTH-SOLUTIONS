@@ -44,6 +44,7 @@
     color: var(--nva-charcoal);
     font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
     transition: background-color 180ms ease, color 180ms ease;
   }
 
@@ -246,6 +247,14 @@
 
 .nva-table tbody td {
   padding: 0.625rem 0.875rem;
+}
+
+@media (max-width: 640px) {
+  .nva-table thead th,
+  .nva-table tbody td {
+    padding: 0.5rem 0.625rem;
+    font-size: 12px;
+  }
 }
 
 @media print {

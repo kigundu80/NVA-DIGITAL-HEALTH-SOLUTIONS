@@ -613,7 +613,7 @@ export function PatientsAndHmsView({
                 }}
                 className="flex flex-wrap gap-2"
               >
-                <div className="relative flex-1 min-w-[220px]">
+                <div className="relative flex-1 w-full sm:w-auto min-w-0 sm:min-w-[220px]">
                   <Search className="h-4 w-4 text-[#55665E] dark:text-[#B4C8BE] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     value={search}
@@ -759,7 +759,7 @@ export function PatientsAndHmsView({
                     ]}
                   />
 
-                  <div className="grid grid-cols-2 gap-2 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                     <Button size="sm" variant="outline" onClick={() => openEditPatient(selectedPatientRecord)}>
                       <Edit3 className="h-3.5 w-3.5" />
                       Edit Record
@@ -1773,7 +1773,7 @@ export function PatientsAndHmsView({
         maxWidth="max-w-md"
       >
         <form onSubmit={submitReschedule} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="New Date" required>
               <input
                 type="date"
@@ -1806,7 +1806,7 @@ export function PatientsAndHmsView({
           <Field label="Ward Name" required>
             <input required className={inputClass} value={wardForm.name} onChange={(e) => setWardForm({ ...wardForm, name: e.target.value })} placeholder="e.g. Surgical Ward B" />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Ward Type" required>
               <select className={inputClass} value={wardForm.wardType} onChange={(e) => setWardForm({ ...wardForm, wardType: e.target.value })}>
                 <option value="General">General</option>
@@ -1944,7 +1944,7 @@ export function PatientsAndHmsView({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <div className="text-[11px] text-[#55665E] dark:text-[#B4C8BE]">Patient Full Name</div>
                   <div className="font-semibold text-[#123F30] dark:text-[#ECFDF5] mt-0.5">{dischargeViewTarget.patient_name}</div>

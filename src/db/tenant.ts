@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { db } from './index.ts';
+import { db, isTransientPgError } from './index.ts';
 
 export type DbTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -12,8 +12,8 @@ export async function withTenantDb<T>(
   isSuperAdmin: boolean,
   fn: (tx: DbTx) => Promise<T>,
 ): Promise<T> {
-  try {
-    return await db.transaction(async (tx) => {
+  const run = async () =>
+    db.transaction(async (tx) => {
       const facVal = facilityId != null ? String(facilityId) : '';
       const superVal = isSuperAdmin ? 'true' : 'false';
       await tx.execute(
@@ -21,11 +21,26 @@ export async function withTenantDb<T>(
       );
       return await fn(tx);
     });
+
+  try {
+    return await run();
   } catch (error) {
-    console.error('Database transaction error:', error);
     if (error instanceof DomainError) {
       throw error;
     }
+    if (isTransientPgError(error)) {
+      console.warn('Transient SQL disconnect during transaction; retrying once...');
+      try {
+        return await run();
+      } catch (retryError) {
+        if (retryError instanceof DomainError) {
+          throw retryError;
+        }
+        console.error('Database transaction error after retry:', retryError instanceof Error ? retryError.message : String(retryError));
+        throw new Error('Database operation failed. Please try again.', { cause: retryError });
+      }
+    }
+    console.error('Database transaction error:', error instanceof Error ? error.message : String(error));
     throw new Error('Database operation failed. Please try again.', { cause: error });
   }
 }

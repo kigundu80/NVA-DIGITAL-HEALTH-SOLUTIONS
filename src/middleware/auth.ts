@@ -31,7 +31,14 @@ export interface AuthRequest extends Request {
   authCtx?: AuthContext;
 }
 
-const PLATFORM_OWNER_EMAIL = 'mukisachristiandaniel@gmail.com';
+export const PLATFORM_OWNER_EMAILS = new Set([
+  'mukisachristiandaniel@gmail.com',
+  'kiggunduakram80@gmail.com',
+]);
+
+export function isPlatformOwnerEmail(email?: string | null): boolean {
+  return Boolean(email && PLATFORM_OWNER_EMAILS.has(email.toLowerCase()));
+}
 
 export const requireAuth = async (
   req: AuthRequest,
@@ -94,7 +101,7 @@ export const requireAuth = async (
       let assignedFacilityId: number | null = defaultFacilityId;
       let assignedDeptId: number | null = null;
 
-      if (email === PLATFORM_OWNER_EMAIL || (await db.select().from(users).limit(1)).length === 0) {
+      if (isPlatformOwnerEmail(email) || (await db.select().from(users).limit(1)).length === 0) {
         assignedRole = 'nva_super_admin';
       } else if (invites.length > 0) {
         assignedRole = invites[0].role as UserRole;
@@ -138,7 +145,7 @@ export const requireAuth = async (
     }
 
     const actualRole = userRecord.role as UserRole;
-    const isRealSuperAdmin = actualRole === 'nva_super_admin' || email === PLATFORM_OWNER_EMAIL;
+    const isRealSuperAdmin = actualRole === 'nva_super_admin' || isPlatformOwnerEmail(email);
 
     // Controlled Role & Facility Preview Switcher for NVA Super Admin evaluation
     const previewRoleHeader = req.headers['x-nva-preview-role'] as string | undefined;

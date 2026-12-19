@@ -431,8 +431,8 @@ export function NvaWebsiteManagerView({
                           </button>
                         )}
                       </div>
-                      <div className="grid grid-cols-3 gap-2">
-                        <div className="col-span-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div className="sm:col-span-2">
                           <Field label="Title">
                             <input
                               required
@@ -678,7 +678,7 @@ export function NvaWebsiteManagerView({
 
           <Surface className="p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex-1 min-w-[240px]">
+              <div className="flex-1 w-full sm:w-auto min-w-0 sm:min-w-[240px]">
                 <Field label="Deployment Services Section Title" required>
                   <input
                     required
@@ -1316,7 +1316,7 @@ export function NvaWebsiteManagerView({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <Field label="Platform">
                       <select
                         className={inputClass}

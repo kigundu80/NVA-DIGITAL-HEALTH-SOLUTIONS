@@ -377,7 +377,7 @@ export function WebsiteBuilderView({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Primary Brand Color">
                   <div className="flex items-center gap-2">
                     <input
@@ -605,8 +605,8 @@ export function WebsiteBuilderView({
                       Remove
                     </button>
                   </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    <div className="col-span-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div className="sm:col-span-2">
                       <Field label="Service Name">
                         <input
                           className={inputClass}
@@ -702,7 +702,7 @@ export function WebsiteBuilderView({
                         }}
                       />
                     </Field>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <Field label="Specialty">
                         <input
                           className={inputClass}

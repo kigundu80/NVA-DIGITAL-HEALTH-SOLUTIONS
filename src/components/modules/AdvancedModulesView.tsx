@@ -1126,7 +1126,7 @@ export function AdvancedModulesView({
                     <StatusText status={radViewReport.status} />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 p-3.5 rounded-lg bg-[#F3F7F4] dark:bg-[#0B1511] border border-[#C7D0CC] dark:border-[#26463A]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-lg bg-[#F3F7F4] dark:bg-[#0B1511] border border-[#C7D0CC] dark:border-[#26463A]">
                     <div>
                       <div className="text-[11px] text-[#55665E] dark:text-[#B4C8BE]">Patient</div>
                       <div className="font-semibold text-[#123F30] dark:text-[#ECFDF5]">{radViewReport.patient_name}</div>
@@ -1409,7 +1409,7 @@ export function AdvancedModulesView({
                 <Field label="Short Code" required>
                   <input required className={inputClass} value={providerForm.code} onChange={(e) => setProviderForm({ ...providerForm, code: e.target.value.toUpperCase() })} placeholder="JUB-UG" />
                 </Field>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field label="Contact Email">
                     <input type="email" className={inputClass} value={providerForm.contactEmail} onChange={(e) => setProviderForm({ ...providerForm, contactEmail: e.target.value })} />
                   </Field>
@@ -1441,7 +1441,7 @@ export function AdvancedModulesView({
                 <Field label="Member Number" required>
                   <input required className={inputClass} value={policyForm.memberNumber} onChange={(e) => setPolicyForm({ ...policyForm, memberNumber: e.target.value })} />
                 </Field>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Field label="Coverage (%)" required>
                     <input type="number" min={1} max={100} required className={inputClass} value={policyForm.coveragePercent} onChange={(e) => setPolicyForm({ ...policyForm, coveragePercent: e.target.value })} />
                   </Field>
@@ -2719,7 +2719,7 @@ export function AdvancedModulesView({
                     </select>
                   </Field>
                   <Field label="Currency & Billing Cycle" required>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <select
                         className={inputClass}
                         value={branchForm.currency}

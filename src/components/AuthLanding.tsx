@@ -2610,7 +2610,7 @@ export function AuthLanding({
                               <p className="font-display text-sm font-semibold text-[#24332C] dark:text-[#F2FBF6] leading-snug">
                                 {site.heroTitle}
                               </p>
-                              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[#C7D0CC]/80 dark:border-[#26463A]/80 text-xs text-[#55665E] dark:text-[#B4C8BE]">
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#C7D0CC]/80 dark:border-[#26463A]/80 text-xs text-[#55665E] dark:text-[#B4C8BE]">
                                 <div>
                                   <div className="font-medium text-[#24332C] dark:text-[#F2FBF6]">Operating Hours</div>
                                   <div className="truncate">{site.openingHours}</div>

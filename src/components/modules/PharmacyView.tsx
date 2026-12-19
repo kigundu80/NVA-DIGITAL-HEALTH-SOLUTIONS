@@ -1011,7 +1011,7 @@ export function PharmacyView({
                         },
                       ]}
                     />
-                    <div className="grid grid-cols-2 gap-2 pt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                       <Button
                         size="sm"
                         variant="outline"
@@ -1307,7 +1307,7 @@ export function PharmacyView({
           <Field label="Contact Person">
             <input className={inputClass} value={supplierForm.contactPerson} onChange={(e) => setSupplierForm({ ...supplierForm, contactPerson: e.target.value })} />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Phone">
               <input className={inputClass} value={supplierForm.phone} onChange={(e) => setSupplierForm({ ...supplierForm, phone: e.target.value })} />
             </Field>

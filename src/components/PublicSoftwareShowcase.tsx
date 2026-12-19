@@ -130,7 +130,7 @@ const ConceptScreen: React.FC<{ activeKey: ConceptKey }> = ({ activeKey }) => {
   if (activeKey === 'operations') {
     return (
       <div className="space-y-4">
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {[
             { label: 'Outpatient Intake', state: 'Active Queue', tone: 'text-[#6EE7A8]' },
             { label: 'Clinical Wings', state: 'Connected', tone: 'text-[#95D5B2]' },
@@ -277,7 +277,7 @@ const ConceptScreen: React.FC<{ activeKey: ConceptKey }> = ({ activeKey }) => {
             <div className="text-[10px] text-[#CBE2D6]/80">{batch.note}</div>
           </div>
         ))}
-        <div className="grid grid-cols-2 gap-2.5 text-[11px]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
           <div className="rounded-lg bg-[#091D16] border border-[#6EE7A8]/20 p-2.5 text-[#D8F3E5]">
             <strong className="block text-[#6EE7A8]">Prescriber Link</strong>
             Orders arrive directly from EHR
@@ -294,7 +294,7 @@ const ConceptScreen: React.FC<{ activeKey: ConceptKey }> = ({ activeKey }) => {
   if (activeKey === 'lims') {
     return (
       <div className="space-y-3">
-        <div className="grid grid-cols-4 gap-2 text-center">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
           {['Collected', 'Barcoded', 'QC Check', 'Released'].map((step, i) => (
             <div
               key={step}
@@ -358,7 +358,7 @@ const ConceptScreen: React.FC<{ activeKey: ConceptKey }> = ({ activeKey }) => {
             ))}
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-2.5 text-[11px]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
           <div className="rounded-xl bg-[#091D16] border border-[#2D6A4F]/40 p-3">
             <div className="text-[10px] uppercase tracking-wider text-[#95D5B2]/80">Cashier Flow</div>
             <div className="mt-1 font-semibold text-white">UGX Receipting</div>
@@ -377,14 +377,14 @@ const ConceptScreen: React.FC<{ activeKey: ConceptKey }> = ({ activeKey }) => {
   return (
     <div className="space-y-3">
       <div className="rounded-xl bg-[#0B231A] border border-[#6EE7A8]/25 overflow-hidden">
-        <div className="h-20 bg-gradient-to-br from-[#123F30] via-[#1B5E3E] to-[#0B231A] p-3.5 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-[10px] text-[#D8F3E5]">
+        <div className="min-h-20 bg-gradient-to-br from-[#123F30] via-[#1B5E3E] to-[#0B231A] p-3.5 flex flex-col justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] text-[#D8F3E5]">
             <span className="font-semibold">Partner Medical Centre</span>
             <span>Book Visit · Departments · Contact</span>
           </div>
           <div className="text-sm font-semibold text-white">Your Branded Public Portal</div>
         </div>
-        <div className="p-3.5 grid grid-cols-3 gap-2 text-[10px]">
+        <div className="p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2 text-[10px]">
           {['Online Booking', 'Department Info', 'Staff Gateway'].map((tile) => (
             <div
               key={tile}

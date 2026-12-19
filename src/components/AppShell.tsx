@@ -455,12 +455,12 @@ export function AppShell({
   };
 
   return (
-    <div className="min-h-screen bg-[#F3F7F4] dark:bg-[#060D0A] text-[#24332C] dark:text-[#F2FBF6] flex flex-col transition-colors duration-150">
+    <div className="min-h-screen overflow-x-clip bg-[#F3F7F4] dark:bg-[#060D0A] text-[#24332C] dark:text-[#F2FBF6] flex flex-col transition-colors duration-150">
       {/* FULL-WIDTH REFERENCE TOP HEADER BAR */}
       <header className="sticky top-0 z-40 no-print bg-[#123F30] dark:bg-[#091812] text-white shadow-sm dark:border-b dark:border-[#1E3A2F]">
-        <div className="flex items-stretch h-[66px]">
+        <div className="flex items-stretch h-[60px] sm:h-[66px]">
           {/* Left Brand Wing with Angled Transition */}
-          <div className="relative bg-white dark:bg-[#0D1A15] text-[#123F30] dark:text-[#ECFDF5] flex items-center gap-3 pl-3 pr-6 sm:pl-5 sm:pr-8 shrink-0 transition-colors">
+          <div className="relative bg-white dark:bg-[#0D1A15] text-[#123F30] dark:text-[#ECFDF5] flex items-center gap-2 sm:gap-3 pl-2.5 pr-3 sm:pl-5 sm:pr-8 shrink-0 transition-colors">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -474,7 +474,7 @@ export function AppShell({
                 src={NVA_LOGO_URL}
                 alt="NVA Digital Health Solutions"
                 referrerPolicy="no-referrer"
-                className="h-9 sm:h-10 w-auto object-contain"
+                className="h-8 sm:h-10 w-auto object-contain"
               />
             </div>
             <div className="hidden xl:block pl-3 border-l border-[#C7D0CC] dark:border-[#26463A] leading-tight">
@@ -498,10 +498,10 @@ export function AppShell({
           </div>
 
           {/* Right Dark Forest Emerald Navigation & Controls */}
-          <div className="flex-1 flex items-center justify-between gap-2 px-3 sm:px-6 lg:pl-9 min-w-0">
+          <div className="flex-1 flex items-center justify-between gap-1.5 sm:gap-2 px-2 sm:px-6 lg:pl-9 min-w-0">
             {/* Top Primary Icon-over-Label Quick Nav Tabs */}
             <nav
-              className="hidden md:flex items-center gap-1 lg:gap-1.5 overflow-x-auto py-1"
+              className="hidden md:flex items-center gap-1 lg:gap-1.5 overflow-x-auto py-1 min-w-0 max-w-full"
               aria-label="Primary quick navigation"
             >
               {topQuickTabs.map((item) => {
@@ -513,7 +513,7 @@ export function AppShell({
                     type="button"
                     onClick={() => handleSelectNav(item.key)}
                     className={cn(
-                      'relative flex flex-col items-center justify-center px-3 py-1.5 rounded-lg min-w-[74px] transition-all cursor-pointer shrink-0',
+                      'relative flex flex-col items-center justify-center px-2.5 lg:px-3 py-1.5 rounded-lg min-w-[64px] lg:min-w-[74px] transition-all cursor-pointer shrink-0',
                       isActive
                         ? 'bg-[#398653] text-white shadow-xs'
                         : 'text-[#DCE9E1]/85 hover:bg-white/10 hover:text-white',
@@ -532,7 +532,7 @@ export function AppShell({
             </nav>
 
             {/* Mobile Active Title */}
-            <div className="md:hidden min-w-0">
+            <div className="hidden xs:block md:hidden min-w-0 flex-1 pr-1">
               <div className="text-xs font-bold text-white truncate">
                 {activeItem?.label ?? 'Dashboard'}
               </div>
@@ -540,20 +540,20 @@ export function AppShell({
             </div>
 
             {/* Right Controls: Quick Jump Search, Date, Alerts Bell, Profile Dropdown */}
-            <div className="flex items-center gap-2 shrink-0 ml-auto">
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0 ml-auto">
               {/* Quick Module Jump Popover */}
               <div ref={searchWrapperRef} className="relative">
                 <button
                   type="button"
                   onClick={() => setSearchOpen((v) => !v)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs text-white cursor-pointer"
+                  className="inline-flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs text-white cursor-pointer"
                   aria-label="Jump to module"
                 >
                   <Search className="h-3.5 w-3.5" />
                   <span className="hidden xl:inline text-white/85">Jump to module...</span>
                 </button>
                 {searchOpen && (
-                  <div className="nva-fade-in absolute right-0 mt-2 w-72 bg-white dark:bg-[#0C1713] text-[#24332C] dark:text-[#F2FBF6] border border-[#C7D0CC] dark:border-[#26463A] rounded-xl shadow-xl p-2 z-50">
+                  <div className="nva-fade-in fixed sm:absolute right-3 sm:right-0 top-[64px] sm:top-auto sm:mt-2 w-[min(18rem,calc(100vw-1.5rem))] bg-white dark:bg-[#0C1713] text-[#24332C] dark:text-[#F2FBF6] border border-[#C7D0CC] dark:border-[#26463A] rounded-xl shadow-xl p-2 z-50">
                     <div className="relative mb-1.5">
                       <Search className="h-3.5 w-3.5 text-[#55665E] dark:text-[#B4C8BE] absolute left-2.5 top-1/2 -translate-y-1/2" />
                       <input
@@ -650,7 +650,7 @@ export function AppShell({
                 <button
                   type="button"
                   onClick={() => setProfileMenuOpen((v) => !v)}
-                  className="flex items-center gap-2 px-1.5 py-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+                  className="flex items-center gap-1 sm:gap-2 px-1 sm:px-1.5 py-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
                   aria-expanded={profileMenuOpen}
                   aria-haspopup="menu"
                 >
@@ -665,13 +665,13 @@ export function AppShell({
                       {getRoleLabel(user.effectiveRole)}
                     </span>
                   </span>
-                  <ChevronDown className="h-3.5 w-3.5 text-[#DCE9E1] shrink-0" />
+                  <ChevronDown className="hidden sm:block h-3.5 w-3.5 text-[#DCE9E1] shrink-0" />
                 </button>
 
                 {profileMenuOpen && (
                   <div
                     role="menu"
-                    className="nva-fade-in absolute right-0 mt-2 w-64 bg-white dark:bg-[#0C1713] text-[#24332C] dark:text-[#F2FBF6] border border-[#C7D0CC] dark:border-[#26463A] rounded-xl shadow-xl py-1.5 z-50"
+                    className="nva-fade-in fixed sm:absolute right-3 sm:right-0 top-[64px] sm:top-auto sm:mt-2 w-[min(16rem,calc(100vw-1.5rem))] bg-white dark:bg-[#0C1713] text-[#24332C] dark:text-[#F2FBF6] border border-[#C7D0CC] dark:border-[#26463A] rounded-xl shadow-xl py-1.5 z-50"
                   >
                     <div className="px-3.5 py-2.5 border-b border-[#C7D0CC] dark:border-[#26463A]">
                       <div className="text-xs font-bold text-[#123F30] dark:text-[#6EE7A8] truncate">
@@ -759,18 +759,18 @@ export function AppShell({
 
         {/* Controlled Role & Tenant Preview Switcher (Only for NVA Super Admin / Sandbox Evaluator) */}
         {user.canPreviewRoles && (
-          <div className="px-4 sm:px-6 py-1.5 bg-[#DCE9E1] dark:bg-[#10241C] text-[#123F30] dark:text-[#ECFDF5] border-t border-[#C7D0CC] dark:border-[#26463A] flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="font-semibold flex items-center gap-2">
-              <Shield className="h-3.5 w-3.5 text-[#398653] dark:text-[#6EE7A8]" />
-              <span>Platform Verification Context · Switch Role or Tenant Facility</span>
+          <div className="px-3 sm:px-6 py-1.5 bg-[#DCE9E1] dark:bg-[#10241C] text-[#123F30] dark:text-[#ECFDF5] border-t border-[#C7D0CC] dark:border-[#26463A] flex flex-wrap items-center justify-between gap-2 sm:gap-3 text-xs">
+            <div className="font-semibold flex items-center gap-2 min-w-0">
+              <Shield className="h-3.5 w-3.5 text-[#398653] dark:text-[#6EE7A8] shrink-0" />
+              <span className="truncate sm:whitespace-normal">Platform Verification Context · Switch Role or Tenant</span>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="flex items-center gap-1.5">
-                <span className="text-[#55665E] dark:text-[#B4C8BE]">Role:</span>
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto min-w-0">
+              <label className="flex items-center gap-1.5 min-w-0 flex-1 sm:flex-initial">
+                <span className="text-[#55665E] dark:text-[#B4C8BE] shrink-0">Role:</span>
                 <select
                   value={user.effectiveRole}
                   onChange={(e) => onChangePreviewRole(e.target.value as UserRole)}
-                  className="rounded-md border border-[#C7D0CC] dark:border-[#26463A] bg-white dark:bg-[#0C1713] px-2.5 py-1 text-xs font-medium text-[#24332C] dark:text-[#F2FBF6] focus:outline-none focus:ring-2 focus:ring-[#398653]"
+                  className="min-w-0 max-w-full flex-1 sm:flex-initial rounded-md border border-[#C7D0CC] dark:border-[#26463A] bg-white dark:bg-[#0C1713] px-2.5 py-1 text-xs font-medium text-[#24332C] dark:text-[#F2FBF6] focus:outline-none focus:ring-2 focus:ring-[#398653]"
                 >
                   {roles.map((r) => (
                     <option key={r.id} value={r.id}>
@@ -781,12 +781,12 @@ export function AppShell({
               </label>
 
               {facilities.length > 0 && (
-                <label className="flex items-center gap-1.5">
-                  <span className="text-[#55665E] dark:text-[#B4C8BE]">Tenant:</span>
+                <label className="flex items-center gap-1.5 min-w-0 flex-1 sm:flex-initial">
+                  <span className="text-[#55665E] dark:text-[#B4C8BE] shrink-0">Tenant:</span>
                   <select
                     value={user.effectiveFacilityId ?? ''}
                     onChange={(e) => onChangePreviewFacility(Number(e.target.value))}
-                    className="rounded-md border border-[#C7D0CC] dark:border-[#26463A] bg-white dark:bg-[#0C1713] px-2.5 py-1 text-xs font-medium text-[#24332C] dark:text-[#F2FBF6] focus:outline-none focus:ring-2 focus:ring-[#398653]"
+                    className="min-w-0 max-w-full flex-1 sm:flex-initial rounded-md border border-[#C7D0CC] dark:border-[#26463A] bg-white dark:bg-[#0C1713] px-2.5 py-1 text-xs font-medium text-[#24332C] dark:text-[#F2FBF6] focus:outline-none focus:ring-2 focus:ring-[#398653]"
                   >
                     {facilities.map((f) => (
                       <option key={f.id} value={f.id}>
@@ -816,7 +816,7 @@ export function AppShell({
         {/* Mobile Navigation Drawer */}
         {mobileOpen && (
           <div className="fixed inset-0 z-50 lg:hidden flex no-print">
-            <div className="w-[268px] h-full shadow-2xl">{renderSidebar(true)}</div>
+            <div className="w-[min(268px,85vw)] h-full shadow-2xl">{renderSidebar(true)}</div>
             <div
               className="flex-1 bg-[#123F30]/45 backdrop-blur-[1px]"
               onClick={() => setMobileOpen(false)}
@@ -825,20 +825,20 @@ export function AppShell({
         )}
 
         {/* Main Workspace + Branded Bottom Footer */}
-        <div className="flex-1 min-w-0 flex flex-col">
-          <main className="flex-1 p-4 sm:p-5 max-w-[1440px] w-full mx-auto">{children}</main>
+        <div className="flex-1 min-w-0 flex flex-col overflow-x-clip">
+          <main className="flex-1 p-3 sm:p-5 max-w-[1440px] w-full mx-auto min-w-0">{children}</main>
 
-          <footer className="no-print bg-[#123F30] dark:bg-[#091812] text-white px-4 sm:px-6 py-2.5 text-[11px] flex flex-wrap items-center justify-between gap-2 border-t border-[#0D2E23] dark:border-[#1E3A2F]">
-            <div className="flex items-center gap-2">
+          <footer className="no-print bg-[#123F30] dark:bg-[#091812] text-white px-3 sm:px-6 py-2.5 text-[11px] flex flex-wrap items-center justify-between gap-2 border-t border-[#0D2E23] dark:border-[#1E3A2F]">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
               <span className="font-semibold">NVA Digital Health Solutions</span>
-              <span className="text-white/40">|</span>
-              <span className="text-[#DCE9E1]">
+              <span className="text-white/40 hidden sm:inline">|</span>
+              <span className="text-[#DCE9E1] truncate">
                 {user.facilityName} ({user.facilityCode})
               </span>
             </div>
             <div className="flex items-center gap-2 text-[#DCE9E1] italic font-medium">
               <span>Better Care. Healthier Tomorrow.</span>
-              <HeartPulse className="h-4 w-4 text-[#74D99A]" />
+              <HeartPulse className="h-4 w-4 text-[#74D99A] shrink-0" />
             </div>
           </footer>
         </div>

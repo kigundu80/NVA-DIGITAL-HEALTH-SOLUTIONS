@@ -73,6 +73,8 @@ function evaluateReminderCreate(auth: MockAuth | null, id: string, incoming: Rec
   );
 }
 
+const ADMIN_EMAILS = ['mukisachristiandaniel@gmail.com', 'kiggunduakram80@gmail.com'];
+
 function evaluateReminderUpdate(
   auth: MockAuth | null,
   id: string,
@@ -81,7 +83,7 @@ function evaluateReminderUpdate(
 ): boolean {
   if (!auth || !auth.email_verified) return false;
   if (!isValidId(id) || !isValidShiftReminder(incoming)) return false;
-  const isAdmin = auth.email === 'mukisachristiandaniel@gmail.com';
+  const isAdmin = ADMIN_EMAILS.includes(auth.email);
   if (isAdmin) return true;
   if (existing.ownerId !== auth.uid) return false;
   if (incoming.ownerId !== existing.ownerId || incoming.createdAt !== existing.createdAt) return false;
@@ -98,7 +100,7 @@ function evaluateAdminWrite(auth: MockAuth | null, userId: string, incoming: Rec
   if (!auth || !auth.email_verified || !isValidId(userId)) return false;
   const keys = Object.keys(incoming);
   if (keys.length !== 3 || !keys.includes('uid') || !keys.includes('role') || !keys.includes('createdAt')) return false;
-  return auth.email === 'mukisachristiandaniel@gmail.com' && incoming.uid === userId && incoming.createdAt === REQUEST_TIME;
+  return ADMIN_EMAILS.includes(auth.email) && incoming.uid === userId && incoming.createdAt === REQUEST_TIME;
 }
 
 test('Firestore rules file defines rules_version 2 and default-deny net', () => {
@@ -288,6 +290,8 @@ test('Hospital Firestore rules include Master Gate, storage metadata, queue, bed
   assert.match(content, /match \/notifications\/\{notificationId\}/);
   assert.match(content, /match \/audit_events\/\{eventId\}/);
   assert.match(content, /match \/public_site_config\/\{configId\}/);
+  assert.match(content, /kiggunduakram80@gmail\.com/);
+  assert.match(content, /mukisachristiandaniel@gmail\.com/);
   assert.match(content, /data\.fileSizeBytes <= 52428800/);
   assert.match(content, /data\.socialPlatforms\.size\(\) <= 15/);
   assert.match(content, /allow update: if false;\s*allow delete: if false;/);
@@ -371,6 +375,35 @@ test('Storage metadata and public config guards reject oversized files and unbou
       updatedAt: REQUEST_TIME,
     }),
     true,
+  );
+});
+
+test('Both platform super admin accounts require email_verified', () => {
+  const coAdminVerified: MockAuth = {
+    uid: 'uid_akram',
+    email: 'kiggunduakram80@gmail.com',
+    email_verified: true,
+  };
+  const coAdminUnverified: MockAuth = {
+    uid: 'uid_akram',
+    email: 'kiggunduakram80@gmail.com',
+    email_verified: false,
+  };
+  assert.equal(
+    evaluateAdminWrite(coAdminVerified, 'uid_akram', {
+      uid: 'uid_akram',
+      role: 'super_admin',
+      createdAt: REQUEST_TIME,
+    }),
+    true,
+  );
+  assert.equal(
+    evaluateAdminWrite(coAdminUnverified, 'uid_akram', {
+      uid: 'uid_akram',
+      role: 'super_admin',
+      createdAt: REQUEST_TIME,
+    }),
+    false,
   );
 });
 

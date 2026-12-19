@@ -1238,7 +1238,7 @@ export function EhrView({
         maxWidth="max-w-3xl"
       >
         <form onSubmit={submitEncounter} className="space-y-4">
-          <div className="grid grid-cols-2 sm:grid-cols-7 gap-2.5 p-3 rounded-xl bg-[#F3F7F4] dark:bg-[#0B1511] border border-[#C7D0CC] dark:border-[#26463A]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 p-3 rounded-xl bg-[#F3F7F4] dark:bg-[#0B1511] border border-[#C7D0CC] dark:border-[#26463A]">
             <Field label="Temp (°C)">
               <input className={inputClass} value={encForm.temperatureC} onChange={(e) => setEncForm({ ...encForm, temperatureC: e.target.value })} placeholder="37.2" />
             </Field>
@@ -1580,7 +1580,7 @@ export function EhrView({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <span className="text-[#55665E] dark:text-[#B4C8BE]">Patient: </span>
                   <span className="font-semibold text-[#123F30] dark:text-[#ECFDF5]">{pt.fullName}</span>

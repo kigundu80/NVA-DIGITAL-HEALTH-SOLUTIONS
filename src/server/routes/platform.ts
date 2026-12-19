@@ -37,7 +37,7 @@ import {
   vitalSigns,
 } from '../../db/schema.ts';
 import { DomainError, TENANT_SCOPED_TABLES, withTenantDb } from '../../db/tenant.ts';
-import { requireAuth, requireRoles, writeAuditLog, type AuthRequest } from '../../middleware/auth.ts';
+import { isPlatformOwnerEmail, requireAuth, requireRoles, writeAuditLog, type AuthRequest } from '../../middleware/auth.ts';
 import { ALL_ROLES, type UserRole } from '../../lib/roles.ts';
 import { buildProjectDossierPdfBytes } from '../../lib/projectDossierPdf.ts';
 import { ensureSeedData } from '../../db/seed.ts';
@@ -775,7 +775,7 @@ platformRouter.get('/auth/me', requireAuth, async (req: AuthRequest, res) => {
   try {
     const ctx = req.authCtx!;
     const allFacilities =
-      ctx.actualRole === 'nva_super_admin' || ctx.email === 'mukisachristiandaniel@gmail.com'
+      ctx.actualRole === 'nva_super_admin' || isPlatformOwnerEmail(ctx.email)
         ? await db.select().from(facilities).orderBy(facilities.id)
         : ctx.actualFacilityId
           ? await db.select().from(facilities).where(eq(facilities.id, ctx.actualFacilityId))
@@ -799,7 +799,7 @@ platformRouter.get('/auth/me', requireAuth, async (req: AuthRequest, res) => {
         mfaEnabled: ctx.mfaEnabled,
         isSuperAdmin: ctx.isSuperAdmin,
         canPreviewRoles:
-          ctx.actualRole === 'nva_super_admin' || ctx.email === 'mukisachristiandaniel@gmail.com',
+          ctx.actualRole === 'nva_super_admin' || isPlatformOwnerEmail(ctx.email),
         isPreviewActive: ctx.isPreviewActive,
       },
       facilities: allFacilities,

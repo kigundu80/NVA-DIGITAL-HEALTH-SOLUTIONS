@@ -1757,7 +1757,7 @@ export function BillingAndReportsView({
       {/* Add Service Catalogue Item Modal */}
       <Modal open={showCatModal} title="Add Billable Service Item" onClose={() => setShowCatModal(false)} maxWidth="max-w-md">
         <form onSubmit={submitCatalogueItem} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Service Code" required>
               <input required className={inputClass} value={catForm.code} onChange={(e) => setCatForm({ ...catForm, code: e.target.value.toUpperCase() })} placeholder="e.g. CONS-SPEC" />
             </Field>
@@ -1801,7 +1801,7 @@ export function BillingAndReportsView({
               onChange={(e) => setEditCatForm({ ...editCatForm, name: e.target.value })}
             />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Category" required>
               <select
                 className={inputClass}
@@ -1939,7 +1939,7 @@ export function BillingAndReportsView({
                     <span className="font-mono text-[11px]">{verifiedMomoIds.length} verified</span>
                   </div>
                   {(eodData.momoTransactions ?? []).length > 0 ? (
-                    <div className="max-h-44 overflow-y-auto">
+                    <div className="max-h-44 overflow-auto">
                       <table className="w-full text-left border-collapse text-xs">
                         <thead>
                           <tr className="border-b border-[#C7D0CC] dark:border-[#26463A] text-[11px] text-[#55665E] dark:text-[#B4C8BE] bg-[#F3F7F4]/70 dark:bg-[#0E1E18]/70">

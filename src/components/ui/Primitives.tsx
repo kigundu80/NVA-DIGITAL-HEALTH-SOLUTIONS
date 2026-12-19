@@ -160,11 +160,11 @@ export function PanelCard({
     >
       <div
         className={cn(
-          'px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0',
+          'px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-2.5 shrink-0',
           headerStyles[headerTone],
         )}
       >
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           {Icon && (
             <span
               className={cn(
@@ -180,7 +180,7 @@ export function PanelCard({
           <div className="min-w-0">
             <h3
               className={cn(
-                'font-display text-[13px] sm:text-sm font-bold tracking-tight truncate',
+                'font-display text-[13px] sm:text-sm font-bold tracking-tight break-words sm:truncate',
                 isDark ? 'text-white' : 'text-[#123F30] dark:text-[#ECFDF5]',
               )}
             >
@@ -189,7 +189,7 @@ export function PanelCard({
             {subtitle && (
               <p
                 className={cn(
-                  'text-[11px] truncate',
+                  'text-[11px] break-words sm:truncate',
                   isDark ? 'text-white/80' : 'text-[#55665E] dark:text-[#B4C8BE]',
                 )}
               >
@@ -198,9 +198,9 @@ export function PanelCard({
             )}
           </div>
         </div>
-        {action && <div className="flex flex-wrap items-center gap-1.5 shrink-0">{action}</div>}
+        {action && <div className="flex flex-wrap items-center gap-1.5 max-w-full">{action}</div>}
       </div>
-      <div className={cn('p-4 flex-1', bodyClassName)}>{children}</div>
+      <div className={cn('p-3 sm:p-4 flex-1 min-w-0', bodyClassName)}>{children}</div>
     </div>
   );
 }
@@ -227,7 +227,7 @@ export function PageHeader({
           </div>
         )}
         <div className="min-w-0">
-          <h2 className="font-display text-lg sm:text-xl font-bold text-[#123F30] dark:text-[#ECFDF5] tracking-tight truncate">
+          <h2 className="font-display text-lg sm:text-xl font-bold text-[#123F30] dark:text-[#ECFDF5] tracking-tight break-words sm:truncate">
             {title}
           </h2>
           {subtitle && (
@@ -238,7 +238,7 @@ export function PageHeader({
         </div>
       </div>
       {(meta || actions) && (
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto lg:shrink-0">
           {meta}
           {actions}
         </div>
@@ -604,7 +604,7 @@ export function SegmentedTabs({
   return (
     <div
       className={cn(
-        'inline-flex flex-wrap items-center gap-1.5 bg-white dark:bg-[#0C1713] border border-[#C7D0CC] dark:border-[#26463A] p-1 rounded-xl shadow-[0_1px_2px_rgba(18,63,48,0.03)]',
+        'flex sm:inline-flex flex-nowrap sm:flex-wrap overflow-x-auto max-w-full items-center gap-1.5 bg-white dark:bg-[#0C1713] border border-[#C7D0CC] dark:border-[#26463A] p-1 rounded-xl shadow-[0_1px_2px_rgba(18,63,48,0.03)]',
         className,
       )}
       role="tablist"
@@ -682,7 +682,7 @@ export function SearchFilterBar({
       )}
     >
       <div className="flex flex-1 flex-wrap items-center gap-2 min-w-0">
-        <div className="relative flex-1 min-w-[200px]">
+        <div className="relative flex-1 w-full sm:w-auto min-w-0 sm:min-w-[200px]">
           <Search className="h-3.5 w-3.5 text-[#55665E] dark:text-[#B4C8BE] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
@@ -754,7 +754,7 @@ export function QuickActionsPanel({
               type="button"
               onClick={item.onClick}
               className={cn(
-                'flex-1 min-w-[140px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#398653] dark:focus-visible:ring-[#6EE7A8]',
+                'flex-1 min-w-[120px] sm:min-w-[140px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#398653] dark:focus-visible:ring-[#6EE7A8]',
                 isForest
                   ? 'bg-[#123F30] dark:bg-[#228B4E] text-white border-[#123F30] dark:border-[#39A968] hover:bg-[#0D2E23] dark:hover:bg-[#2EA861]'
                   : item.tone === 'leaf'
@@ -909,11 +909,11 @@ export function DataTableShell({
   return (
     <div
       className={cn(
-        'bg-white dark:bg-[#0C1713] border border-[#C7D0CC] dark:border-[#26463A] rounded-xl overflow-hidden shadow-[0_1px_2px_rgba(18,63,48,0.04)]',
+        'bg-white dark:bg-[#0C1713] border border-[#C7D0CC] dark:border-[#26463A] rounded-xl overflow-hidden shadow-[0_1px_2px_rgba(18,63,48,0.04)] max-w-full min-w-0',
         className,
       )}
     >
-      <div className="overflow-x-auto">{children}</div>
+      <div className="overflow-x-auto max-w-full">{children}</div>
       {footer && (
         <div className="px-4 py-2.5 border-t border-[#C7D0CC] dark:border-[#26463A] bg-[#F3F7F4]/70 dark:bg-[#101F1A]">
           {footer}
@@ -990,7 +990,7 @@ export function TablePagination({
         <span className="font-semibold text-[#123F30] dark:text-[#6EE7A8]">{totalItems}</span> records
       </div>
       {totalPages > 1 && (
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           <button
             type="button"
             disabled={page <= 1}
@@ -1281,20 +1281,20 @@ export function Modal({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#123F30]/40 dark:bg-black/75 backdrop-blur-[2px] p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#123F30]/40 dark:bg-black/75 backdrop-blur-[2px] p-2.5 sm:p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
       <div
         className={cn(
-          'nva-modal-enter w-full bg-white dark:bg-[#0C1713] border border-[#C7D0CC] dark:border-[#26463A] rounded-xl shadow-xl overflow-hidden my-auto',
+          'nva-modal-enter w-full max-h-[calc(100vh-1.5rem)] sm:max-h-[calc(100vh-2rem)] flex flex-col bg-white dark:bg-[#0C1713] border border-[#C7D0CC] dark:border-[#26463A] rounded-xl shadow-xl overflow-hidden my-auto',
           maxWidth,
         )}
       >
-        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-[#C7D0CC] dark:border-[#26463A] bg-[#F3F7F4] dark:bg-[#101F1A]">
+        <div className="flex items-start justify-between gap-3 sm:gap-4 px-4 sm:px-5 py-3 sm:py-4 border-b border-[#C7D0CC] dark:border-[#26463A] bg-[#F3F7F4] dark:bg-[#101F1A] shrink-0">
           <div className="min-w-0">
-            <h3 className="font-display text-base font-semibold text-[#123F30] dark:text-[#ECFDF5] truncate">{title}</h3>
+            <h3 className="font-display text-sm sm:text-base font-semibold text-[#123F30] dark:text-[#ECFDF5] break-words sm:truncate">{title}</h3>
             {subtitle && <p className="text-xs text-[#55665E] dark:text-[#B4C8BE] mt-0.5">{subtitle}</p>}
           </div>
           <button
@@ -1306,7 +1306,7 @@ export function Modal({
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="p-5 max-h-[80vh] overflow-y-auto">{children}</div>
+        <div className="p-3.5 sm:p-5 flex-1 min-h-0 overflow-y-auto">{children}</div>
       </div>
     </div>
   );

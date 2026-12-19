@@ -664,7 +664,7 @@ export function EcosystemPortalsView({
                           { label: 'Payment Terms', value: selectedPartner.paymentTerms },
                         ]}
                       />
-                      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#C7D0CC]/60 dark:border-[#26463A]/60">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-[#C7D0CC]/60 dark:border-[#26463A]/60">
                         <Button size="sm" onClick={() => setShowShipmentModal(true)}>
                           <Truck className="h-3.5 w-3.5" /> Log Dispatch
                         </Button>
@@ -889,7 +889,7 @@ export function EcosystemPortalsView({
             <Field label="Organisation Name" required>
               <input className={inputClass} required value={partnerForm.name} onChange={(e) => setPartnerForm({ ...partnerForm, name: e.target.value })} placeholder="e.g. Nile Medical Supplies Ltd" />
             </Field>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="Partner Category" required>
                 <select className={inputClass} value={partnerForm.partnerType} onChange={(e) => setPartnerForm({ ...partnerForm, partnerType: e.target.value })}>
                   <option>Pharmaceutical Supplier</option>
@@ -903,7 +903,7 @@ export function EcosystemPortalsView({
                 <input className={inputClass} value={partnerForm.registrationNo} onChange={(e) => setPartnerForm({ ...partnerForm, registrationNo: e.target.value })} placeholder="NDA-SUP-..." />
               </Field>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="Contact Person" required>
                 <input className={inputClass} required value={partnerForm.contactPerson} onChange={(e) => setPartnerForm({ ...partnerForm, contactPerson: e.target.value })} />
               </Field>
@@ -911,7 +911,7 @@ export function EcosystemPortalsView({
                 <input className={inputClass} required value={partnerForm.phone} onChange={(e) => setPartnerForm({ ...partnerForm, phone: e.target.value })} placeholder="+256 7..." />
               </Field>
             </div>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Field label="Email" required>
                 <input type="email" className={inputClass} required value={partnerForm.email} onChange={(e) => setPartnerForm({ ...partnerForm, email: e.target.value })} />
               </Field>
@@ -937,7 +937,7 @@ export function EcosystemPortalsView({
                 {partners.map((p: any) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
             </Field>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="SKU Code" required>
                 <input className={inputClass} required value={catalogForm.itemCode} onChange={(e) => setCatalogForm({ ...catalogForm, itemCode: e.target.value })} placeholder="SUP-..." />
               </Field>
@@ -954,7 +954,7 @@ export function EcosystemPortalsView({
             <Field label="Item Name & Strength" required>
               <input className={inputClass} required value={catalogForm.itemName} onChange={(e) => setCatalogForm({ ...catalogForm, itemName: e.target.value })} />
             </Field>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Field label={`Unit Price (${currency})`} required>
                 <input type="number" min="0" className={inputClass} required value={catalogForm.unitPriceUgx} onChange={(e) => setCatalogForm({ ...catalogForm, unitPriceUgx: e.target.value })} />
               </Field>
@@ -974,7 +974,7 @@ export function EcosystemPortalsView({
 
         <Modal open={showShipmentModal} onClose={() => setShowShipmentModal(false)} title="Dispatch Partner Shipment">
           <form onSubmit={submitShipment} className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="Partner / Supplier" required>
                 <select className={inputClass} required value={shipmentForm.partnerId} onChange={(e) => setShipmentForm({ ...shipmentForm, partnerId: e.target.value })}>
                   <option value="">Select partner...</option>
@@ -988,7 +988,7 @@ export function EcosystemPortalsView({
             <Field label="Items & Quantities Summary" required>
               <input className={inputClass} required value={shipmentForm.itemsSummary} onChange={(e) => setShipmentForm({ ...shipmentForm, itemsSummary: e.target.value })} />
             </Field>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Field label={`Total Value (${currency})`} required>
                 <input type="number" min="0" className={inputClass} required value={shipmentForm.totalValueUgx} onChange={(e) => setShipmentForm({ ...shipmentForm, totalValueUgx: e.target.value })} />
               </Field>
@@ -1017,7 +1017,7 @@ export function EcosystemPortalsView({
             <Field label="Agreement Title" required>
               <input className={inputClass} required value={collabForm.title} onChange={(e) => setCollabForm({ ...collabForm, title: e.target.value })} />
             </Field>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Field label="Category" required>
                 <select className={inputClass} value={collabForm.category} onChange={(e) => setCollabForm({ ...collabForm, category: e.target.value })}>
                   <option>Supply Contract</option>
@@ -1343,7 +1343,7 @@ export function EcosystemPortalsView({
         {/* Research Modals */}
         <Modal open={showStudyModal} onClose={() => setShowStudyModal(false)} title="Register Clinical Research Study">
           <form onSubmit={submitStudy} className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="Study Code" required>
                 <input className={inputClass} required value={studyForm.studyCode} onChange={(e) => setStudyForm({ ...studyForm, studyCode: e.target.value })} placeholder="NVA-IRB-2026-03" />
               </Field>
@@ -1360,7 +1360,7 @@ export function EcosystemPortalsView({
             <Field label="Study Title" required>
               <input className={inputClass} required value={studyForm.title} onChange={(e) => setStudyForm({ ...studyForm, title: e.target.value })} />
             </Field>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="Principal Investigator" required>
                 <input className={inputClass} required value={studyForm.principalInvestigator} onChange={(e) => setStudyForm({ ...studyForm, principalInvestigator: e.target.value })} />
               </Field>
@@ -1368,7 +1368,7 @@ export function EcosystemPortalsView({
                 <input className={inputClass} value={studyForm.ethicsApprovalNo} onChange={(e) => setStudyForm({ ...studyForm, ethicsApprovalNo: e.target.value })} placeholder="UNCST-HS-..." />
               </Field>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="Target Cohort Size" required>
                 <input type="number" min="5" className={inputClass} required value={studyForm.sampleSizeTarget} onChange={(e) => setStudyForm({ ...studyForm, sampleSizeTarget: e.target.value })} />
               </Field>
@@ -1397,7 +1397,7 @@ export function EcosystemPortalsView({
             <Field label="Dataset Title" required>
               <input className={inputClass} required value={datasetForm.title} onChange={(e) => setDatasetForm({ ...datasetForm, title: e.target.value })} />
             </Field>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="Source Module" required>
                 <select className={inputClass} value={datasetForm.sourceModule} onChange={(e) => setDatasetForm({ ...datasetForm, sourceModule: e.target.value })}>
                   <option>EHR Encounters</option>
@@ -1425,7 +1425,7 @@ export function EcosystemPortalsView({
             <Field label="Innovation Title" required>
               <input className={inputClass} required value={proposalForm.title} onChange={(e) => setProposalForm({ ...proposalForm, title: e.target.value })} />
             </Field>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="Lead Innovator" required>
                 <input className={inputClass} required value={proposalForm.proposerName} onChange={(e) => setProposalForm({ ...proposalForm, proposerName: e.target.value })} />
               </Field>
@@ -1575,7 +1575,7 @@ export function EcosystemPortalsView({
                       ]}
                     />
                     <p className="text-xs text-[#55665E] dark:text-[#B4C8BE] leading-relaxed">{selectedProgram.summary}</p>
-                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#C7D0CC]/60 dark:border-[#26463A]/60">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-[#C7D0CC]/60 dark:border-[#26463A]/60">
                       <Button size="sm" onClick={() => setShowEventModal(true)}>
                         <CalendarPlus className="h-3.5 w-3.5" /> Schedule Camp
                       </Button>
@@ -1720,7 +1720,7 @@ export function EcosystemPortalsView({
       {/* Community Modals */}
       <Modal open={showProgramModal} onClose={() => setShowProgramModal(false)} title="Launch Community Health Program">
         <form onSubmit={submitProgram} className="space-y-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Program Code" required>
               <input className={inputClass} required value={programForm.programCode} onChange={(e) => setProgramForm({ ...programForm, programCode: e.target.value })} placeholder="COMM-..." />
             </Field>
@@ -1737,7 +1737,7 @@ export function EcosystemPortalsView({
           <Field label="Program Title" required>
             <input className={inputClass} required value={programForm.title} onChange={(e) => setProgramForm({ ...programForm, title: e.target.value })} />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="District / Region" required>
               <input className={inputClass} required value={programForm.districtRegion} onChange={(e) => setProgramForm({ ...programForm, districtRegion: e.target.value })} />
             </Field>
@@ -1745,7 +1745,7 @@ export function EcosystemPortalsView({
               <input className={inputClass} required value={programForm.coordinatorName} onChange={(e) => setProgramForm({ ...programForm, coordinatorName: e.target.value })} />
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Target Beneficiaries" required>
               <input type="number" min="10" className={inputClass} required value={programForm.targetBeneficiaries} onChange={(e) => setProgramForm({ ...programForm, targetBeneficiaries: e.target.value })} />
             </Field>
@@ -1774,7 +1774,7 @@ export function EcosystemPortalsView({
           <Field label="Outreach Camp Title" required>
             <input className={inputClass} required value={eventForm.title} onChange={(e) => setEventForm({ ...eventForm, title: e.target.value })} />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Venue / Parish Location" required>
               <input className={inputClass} required value={eventForm.location} onChange={(e) => setEventForm({ ...eventForm, location: e.target.value })} />
             </Field>
@@ -1782,7 +1782,7 @@ export function EcosystemPortalsView({
               <input className={inputClass} required value={eventForm.leadChwName} onChange={(e) => setEventForm({ ...eventForm, leadChwName: e.target.value })} />
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Event Date" required>
               <input type="date" className={inputClass} required value={eventForm.eventDate} onChange={(e) => setEventForm({ ...eventForm, eventDate: e.target.value })} />
             </Field>
@@ -1799,7 +1799,7 @@ export function EcosystemPortalsView({
 
       <Modal open={showReferralModal} onClose={() => setShowReferralModal(false)} title="Log CHW Community Triage Referral">
         <form onSubmit={submitReferral} className="space-y-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Village / Parish" required>
               <input className={inputClass} required value={referralForm.villageParish} onChange={(e) => setReferralForm({ ...referralForm, villageParish: e.target.value })} />
             </Field>
@@ -1807,7 +1807,7 @@ export function EcosystemPortalsView({
               <input className={inputClass} required value={referralForm.chwName} onChange={(e) => setReferralForm({ ...referralForm, chwName: e.target.value })} />
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Age Group" required>
               <select className={inputClass} value={referralForm.ageGroup} onChange={(e) => setReferralForm({ ...referralForm, ageGroup: e.target.value })}>
                 <option>Child (0-12)</option>

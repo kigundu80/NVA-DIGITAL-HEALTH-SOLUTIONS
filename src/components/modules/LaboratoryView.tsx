@@ -751,7 +751,7 @@ export function LaboratoryView({ currency }: { currency: string }) {
           <Field label="Analyzer / Instrument" required>
             <input required className={inputClass} value={qcForm.analyzerName} onChange={(e) => setQcForm({ ...qcForm, analyzerName: e.target.value })} />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Category" required>
               <select className={inputClass} value={qcForm.testCategory} onChange={(e) => setQcForm({ ...qcForm, testCategory: e.target.value })}>
                 <option value="Hematology">Hematology</option>
@@ -768,7 +768,7 @@ export function LaboratoryView({ currency }: { currency: string }) {
               </select>
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Measured Value" required>
               <input required className={inputClass} value={qcForm.measuredValue} onChange={(e) => setQcForm({ ...qcForm, measuredValue: e.target.value })} placeholder="e.g. 6.9 x10^9/L" />
             </Field>
@@ -792,7 +792,7 @@ export function LaboratoryView({ currency }: { currency: string }) {
       {/* Add Lab Test Modal */}
       <Modal open={showTestModal} title="Add Laboratory Test to Catalogue" onClose={() => setShowTestModal(false)} maxWidth="max-w-md">
         <form onSubmit={submitNewTest} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Test Code" required>
               <input required className={inputClass} value={testForm.code} onChange={(e) => setTestForm({ ...testForm, code: e.target.value.toUpperCase() })} placeholder="e.g. LFT-01" />
             </Field>
@@ -810,7 +810,7 @@ export function LaboratoryView({ currency }: { currency: string }) {
           <Field label="Test Name" required>
             <input required className={inputClass} value={testForm.name} onChange={(e) => setTestForm({ ...testForm, name: e.target.value })} placeholder="e.g. Liver Function Panel (ALT/AST)" />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Sample Type" required>
               <input required className={inputClass} value={testForm.sampleType} onChange={(e) => setTestForm({ ...testForm, sampleType: e.target.value })} />
             </Field>
@@ -818,7 +818,7 @@ export function LaboratoryView({ currency }: { currency: string }) {
               <input type="number" min={0} required className={inputClass} value={testForm.priceUgx} onChange={(e) => setTestForm({ ...testForm, priceUgx: e.target.value })} />
             </Field>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Reference Range">
               <input className={inputClass} value={testForm.referenceRange} onChange={(e) => setTestForm({ ...testForm, referenceRange: e.target.value })} placeholder="e.g. 7 - 56" />
             </Field>
@@ -875,7 +875,7 @@ export function LaboratoryView({ currency }: { currency: string }) {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 p-3 rounded-lg bg-[#F3F7F4] dark:bg-[#0B1511] border border-[#C7D0CC] dark:border-[#26463A]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-lg bg-[#F3F7F4] dark:bg-[#0B1511] border border-[#C7D0CC] dark:border-[#26463A]">
               <div>
                 <div className="text-[#55665E] dark:text-[#B4C8BE]">Patient Name</div>
                 <div className="font-semibold text-[#123F30] dark:text-[#ECFDF5]">{reportTarget.patient_name}</div>
