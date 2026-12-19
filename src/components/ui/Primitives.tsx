@@ -15,11 +15,11 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { cn } from '../../lib/utils.ts';
 
 export const NVA_LOGO_URL = `${import.meta.env.BASE_URL}assets/aistudio/nva_logo_2461363e.png`;
-export const NVA_ICON_URL = '/pwa-192x192.png';
-export const NVA_HERO_URL = '/src/assets/images/nva_clinical_hero_1797053075462.jpg';
-export const NVA_TELEMED_URL = '/src/assets/images/nva_telemedicine_care_1797390131569.jpg';
-export const NVA_LAB_URL = '/src/assets/images/nva_diagnostic_lab_1797390129801.jpg';
-export const NVA_PHARMACY_URL = '/src/assets/images/nva_pharmacy_dispensary_1797390131565.jpg';
+export const NVA_ICON_URL = `${import.meta.env.BASE_URL}pwa-192x192.png`;
+export const NVA_HERO_URL = `${import.meta.env.BASE_URL}src/assets/images/nva_clinical_hero_1797053075462.jpg`;
+export const NVA_TELEMED_URL = `${import.meta.env.BASE_URL}src/assets/images/nva_telemedicine_care_1797390131569.jpg`;
+export const NVA_LAB_URL = `${import.meta.env.BASE_URL}src/assets/images/nva_diagnostic_lab_1797390129801.jpg`;
+export const NVA_PHARMACY_URL = `${import.meta.env.BASE_URL}src/assets/images/nva_pharmacy_dispensary_1797390131565.jpg`;
 
 export function NvaLogo({
   size = 'md',

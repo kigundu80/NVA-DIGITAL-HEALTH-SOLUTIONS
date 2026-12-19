@@ -6,7 +6,9 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: '/NVA-DIGITAL-HEALTH-SOLUTIONS/',
+    base:
+      process.env.VITE_BASE_PATH ||
+      (process.env.GITHUB_ACTIONS === 'true' ? '/NVA-DIGITAL-HEALTH-SOLUTIONS/' : '/'),
     plugins: [
       react(),
       tailwindcss(),

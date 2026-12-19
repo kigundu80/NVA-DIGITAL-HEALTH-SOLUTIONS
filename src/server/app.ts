@@ -28,6 +28,7 @@ function getAllowedOrigins(): Set<string> {
     add(`https://${process.env['VERCEL_URL']}`);
   }
   add(process.env['ALLOWED_ORIGINS']);
+  add('https://kigundu80.github.io');
   return origins;
 }
 

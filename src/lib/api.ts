@@ -43,11 +43,17 @@ export async function apiRequest<T = any>(
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
   });
 
-  const json = await res.json().catch(() => ({}));
+  const json = await res.json().catch(() => null);
   if (!res.ok) {
-    throw new ApiError(json.error || `Request failed (${res.status})`, res.status, json.duplicate);
+    if (res.status === 404 && !json?.error && !import.meta.env.VITE_API_BASE_URL) {
+      throw new ApiError(
+        `API backend not found at ${path} (404). If hosting on GitHub Pages or another static host, set VITE_API_BASE_URL to your deployed NVA server URL.`,
+        404,
+      );
+    }
+    throw new ApiError(json?.error || `Request failed (${res.status})`, res.status, json?.duplicate);
   }
-  return json as T;
+  return (json ?? {}) as T;
 }
 
 export async function downloadProjectDossierPdf(options: ProjectDossierOptions = {}): Promise<void> {
