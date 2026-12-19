@@ -14,7 +14,7 @@ import {
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { cn } from '../../lib/utils.ts';
 
-export const NVA_LOGO_URL = '/assets/aistudio/nva_logo_2461363e.png';
+export const NVA_LOGO_URL = `${import.meta.env.BASE_URL}assets/aistudio/nva_logo_2461363e.png`;
 export const NVA_ICON_URL = '/pwa-192x192.png';
 export const NVA_HERO_URL = '/src/assets/images/nva_clinical_hero_1797053075462.jpg';
 export const NVA_TELEMED_URL = '/src/assets/images/nva_telemedicine_care_1797390131569.jpg';

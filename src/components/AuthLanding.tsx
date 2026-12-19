@@ -85,7 +85,7 @@ import {
   type SuiteIconKey,
 } from '../lib/nvaWebsite.ts';
 
-const NVA_ANIMATED_LOGO_URL = '/assets/aistudio/nva_logo_2461363e_2461363e.png';
+const NVA_ANIMATED_LOGO_URL = `${import.meta.env.BASE_URL}assets/aistudio/nva_logo_2461363e_2461363e.png`;
 
 function normalizeExternalUrl(raw: string): string | null {
   const trimmed = raw.trim();
