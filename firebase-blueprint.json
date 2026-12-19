@@ -1,0 +1,648 @@
+{
+  "entities": {
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Explicitly granted Firestore platform administrator record keyed by Firebase UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Assigned administrative role.",
+          "enum": ["super_admin"],
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the admin grant was created."
+        }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "WorkspacePreference": {
+      "title": "WorkspacePreference",
+      "description": "Non-PII cross-device UI workspace preferences owned by a single authenticated NVA user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the workspace owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "defaultModule": {
+          "type": "string",
+          "description": "Preferred initial module key on workspace launch.",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-z_]+$"
+        },
+        "lastFacilityId": {
+          "type": "integer",
+          "description": "Most recently selected facility numeric ID."
+        },
+        "compactTables": {
+          "type": "boolean",
+          "description": "Whether clinical tables render in compact density."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp of preference creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest preference update."
+        }
+      },
+      "required": ["ownerId", "defaultModule", "lastFacilityId", "compactTables", "createdAt", "updatedAt"]
+    },
+    "ShiftReminder": {
+      "title": "ShiftReminder",
+      "description": "Real-time cross-device clinical or operational shift checklist reminder owned by a single authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the reminder creator and owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "facilityId": {
+          "type": "integer",
+          "description": "Associated facility ID in the NVA tenant workspace."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short operational or clinical shift reminder text (no patient PII).",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "priority": {
+          "type": "string",
+          "description": "Reminder urgency level.",
+          "enum": ["routine", "urgent"],
+          "maxLength": 16
+        },
+        "status": {
+          "type": "string",
+          "description": "Completion state of the reminder.",
+          "enum": ["open", "done"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest modification."
+        }
+      },
+      "required": ["ownerId", "facilityId", "title", "priority", "status", "createdAt", "updatedAt"]
+    },
+    "FacilityRecord": {
+      "title": "FacilityRecord",
+      "description": "Non-PII operational metadata for a hospital, clinic, or medical centre synced for real-time subcollections.",
+      "type": "object",
+      "properties": {
+        "facilityCode": {
+          "type": "string",
+          "description": "Unique facility code (e.g., NVA-KMC-01).",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Official facility display name.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "facilityType": {
+          "type": "string",
+          "description": "Healthcare facility classification.",
+          "enum": ["Hospital", "Clinic", "Medical Centre", "Diagnostic Centre"],
+          "maxLength": 32
+        },
+        "sqlFacilityId": {
+          "type": "integer",
+          "description": "Linked relational Cloud SQL facility primary key."
+        },
+        "storageBucket": {
+          "type": "string",
+          "description": "Assigned cloud storage bucket identifier.",
+          "minLength": 3,
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "description": "Facility operational status.",
+          "enum": ["active", "pending", "suspended"],
+          "maxLength": 24
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["facilityCode", "name", "facilityType", "sqlFacilityId", "storageBucket", "status", "createdAt", "updatedAt"]
+    },
+    "FacilityMember": {
+      "title": "FacilityMember",
+      "description": "Master Gate RBAC membership record binding a Firebase UID to a facility role with synchronous revocation.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the facility staff member.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "facilityId": {
+          "type": "string",
+          "description": "Parent facility document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Assigned facility role.",
+          "enum": ["facility_admin", "doctor", "nurse", "pharmacist", "lab_technician", "cashier", "receptionist", "researcher", "partner", "viewer"],
+          "maxLength": 32
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether membership is currently active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Latest modification timestamp."
+        }
+      },
+      "required": ["uid", "facilityId", "role", "active", "createdAt", "updatedAt"]
+    },
+    "StorageFileMetadata": {
+      "title": "StorageFileMetadata",
+      "description": "Metadata registry for documents and media stored in Firebase Storage / object storage (no raw file binaries or base64 blobs).",
+      "type": "object",
+      "properties": {
+        "facilityId": {
+          "type": "string",
+          "description": "Owning facility document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uploadedBy": {
+          "type": "string",
+          "description": "Firebase Auth UID of uploader.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable document title (no patient PII).",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Hospital storage classification.",
+          "enum": ["ehr_record", "lab_report", "imaging_dicom", "prescription", "consent_form", "referral_letter", "invoice_receipt", "staff_credential", "facility_media", "backup_archive"],
+          "maxLength": 32
+        },
+        "objectPath": {
+          "type": "string",
+          "description": "Object storage path inside the facility bucket.",
+          "minLength": 3,
+          "maxLength": 300
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "MIME type of the stored object.",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "fileSizeBytes": {
+          "type": "integer",
+          "description": "File size in bytes (bounded <= 50 MiB)."
+        },
+        "accessLevel": {
+          "type": "string",
+          "description": "Logical access classification.",
+          "enum": ["public_media", "facility_internal", "clinical_restricted"],
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle status of the stored file.",
+          "enum": ["active", "archived"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["facilityId", "uploadedBy", "title", "category", "objectPath", "mimeType", "fileSizeBytes", "accessLevel", "status", "createdAt", "updatedAt"]
+    },
+    "QueueTicket": {
+      "title": "QueueTicket",
+      "description": "Non-PII real-time outpatient, pharmacy, or laboratory queue display ticket.",
+      "type": "object",
+      "properties": {
+        "facilityId": {
+          "type": "string",
+          "description": "Parent facility document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ticketCode": {
+          "type": "string",
+          "description": "Display queue number (e.g., OPD-042).",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "departmentCode": {
+          "type": "string",
+          "description": "Department queue code.",
+          "minLength": 2,
+          "maxLength": 16,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "priority": {
+          "type": "string",
+          "description": "Queue triage urgency.",
+          "enum": ["routine", "urgent", "emergency"],
+          "maxLength": 16
+        },
+        "status": {
+          "type": "string",
+          "description": "Queue ticket state.",
+          "enum": ["waiting", "called", "serving", "completed", "cancelled"],
+          "maxLength": 16
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "Firebase UID of staff who issued the ticket.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["facilityId", "ticketCode", "departmentCode", "priority", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "BedStatusItem": {
+      "title": "BedStatusItem",
+      "description": "Non-PII real-time inpatient ward bed occupancy board entry.",
+      "type": "object",
+      "properties": {
+        "facilityId": {
+          "type": "string",
+          "description": "Parent facility document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "wardName": {
+          "type": "string",
+          "description": "Hospital ward display label.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "bedNumber": {
+          "type": "string",
+          "description": "Bed identifier code (e.g., GEN-101).",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bedType": {
+          "type": "string",
+          "description": "Ward bed classification.",
+          "enum": ["General", "ICU", "Maternity", "Pediatric", "Surgical"],
+          "maxLength": 24
+        },
+        "status": {
+          "type": "string",
+          "description": "Operational bed state.",
+          "enum": ["available", "occupied", "cleaning", "maintenance"],
+          "maxLength": 16
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Firebase UID of clinician who last updated bed status.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["facilityId", "wardName", "bedNumber", "bedType", "status", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "EmergencyAlert": {
+      "title": "EmergencyAlert",
+      "description": "Real-time hospital operational alert broadcast (no patient PII).",
+      "type": "object",
+      "properties": {
+        "facilityId": {
+          "type": "string",
+          "description": "Parent facility document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "Firebase UID of staff who raised the alert.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "alertType": {
+          "type": "string",
+          "description": "Alert category.",
+          "enum": ["triage", "ambulance", "blood_bank", "pharmacy_stock", "equipment", "code_blue"],
+          "maxLength": 24
+        },
+        "severity": {
+          "type": "string",
+          "description": "Alert urgency level.",
+          "enum": ["info", "warning", "critical"],
+          "maxLength": 16
+        },
+        "location": {
+          "type": "string",
+          "description": "Ward, bay, or department label.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "message": {
+          "type": "string",
+          "description": "Short operational alert summary (no patient PII).",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "status": {
+          "type": "string",
+          "description": "Alert lifecycle status.",
+          "enum": ["active", "acknowledged", "resolved"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["facilityId", "createdBy", "alertType", "severity", "location", "message", "status", "createdAt", "updatedAt"]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "Recipient-isolated real-time operational notification.",
+      "type": "object",
+      "properties": {
+        "facilityId": {
+          "type": "string",
+          "description": "Parent facility document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipientId": {
+          "type": "string",
+          "description": "Target Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "description": "Notification category.",
+          "enum": ["appointment", "lab_result", "pharmacy", "billing", "shift", "system"],
+          "maxLength": 24
+        },
+        "title": {
+          "type": "string",
+          "description": "Short alert title.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "description": "Short notification body (no sensitive clinical PII).",
+          "minLength": 1,
+          "maxLength": 280
+        },
+        "isRead": {
+          "type": "boolean",
+          "description": "Read status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["facilityId", "recipientId", "category", "title", "message", "isRead", "createdAt", "updatedAt"]
+    },
+    "AuditEvent": {
+      "title": "AuditEvent",
+      "description": "Append-only immutable operational audit event log for compliance traceability.",
+      "type": "object",
+      "properties": {
+        "facilityId": {
+          "type": "string",
+          "description": "Parent facility document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorId": {
+          "type": "string",
+          "description": "Firebase Auth UID performing the action.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "description": "Short action code (e.g., FILE_UPLOADED).",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[A-Z0-9_]+$"
+        },
+        "resourceType": {
+          "type": "string",
+          "description": "Target resource type.",
+          "minLength": 2,
+          "maxLength": 48,
+          "pattern": "^[a-z_]+$"
+        },
+        "resourceId": {
+          "type": "string",
+          "description": "Target resource document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "summary": {
+          "type": "string",
+          "description": "Brief non-PII description of the audit event.",
+          "minLength": 2,
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        }
+      },
+      "required": ["facilityId", "actorId", "action", "resourceType", "resourceId", "summary", "createdAt"]
+    },
+    "PublicSiteConfig": {
+      "title": "PublicSiteConfig",
+      "description": "Publicly readable non-PII NVA corporate website metadata and social media channel count/tagline.",
+      "type": "object",
+      "properties": {
+        "siteName": {
+          "type": "string",
+          "description": "Public brand name.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Brand tagline.",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "socialPlatforms": {
+          "type": "array",
+          "description": "Bounded list of enabled social platform keys."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": ["siteName", "tagline", "socialPlatforms", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Explicit super-admin role markers keyed by Firebase Auth UID."
+    },
+    "/workspaces/{userId}": {
+      "schema": { "$ref": "#/entities/WorkspacePreference" },
+      "description": "Owner-isolated non-PII UI workspace preferences synced across sessions and devices."
+    },
+    "/shift_reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/ShiftReminder" },
+      "description": "Owner-isolated shift handover checklist reminders with real-time onSnapshot sync."
+    },
+    "/facilities/{facilityId}": {
+      "schema": { "$ref": "#/entities/FacilityRecord" },
+      "description": "Tenant hospital/clinic operational metadata and storage bucket configuration."
+    },
+    "/facilities/{facilityId}/members/{userId}": {
+      "schema": { "$ref": "#/entities/FacilityMember" },
+      "description": "Master Gate RBAC membership records enabling synchronous revocation across subcollections."
+    },
+    "/facilities/{facilityId}/storage_files/{fileId}": {
+      "schema": { "$ref": "#/entities/StorageFileMetadata" },
+      "description": "Cloud object storage metadata registry pointing to encrypted files without raw binary blobs."
+    },
+    "/facilities/{facilityId}/queue_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/QueueTicket" },
+      "description": "Live outpatient, pharmacy, and lab queue status tickets."
+    },
+    "/facilities/{facilityId}/bed_status_board/{bedId}": {
+      "schema": { "$ref": "#/entities/BedStatusItem" },
+      "description": "Live non-PII ward bed occupancy status board."
+    },
+    "/facilities/{facilityId}/emergency_alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/EmergencyAlert" },
+      "description": "Live hospital operational and triage alert broadcasts."
+    },
+    "/facilities/{facilityId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/UserNotification" },
+      "description": "Recipient-isolated real-time operational notifications."
+    },
+    "/facilities/{facilityId}/audit_events/{eventId}": {
+      "schema": { "$ref": "#/entities/AuditEvent" },
+      "description": "Immutable append-only operational audit event stream."
+    },
+    "/public_site_config/{configId}": {
+      "schema": { "$ref": "#/entities/PublicSiteConfig" },
+      "description": "Public corporate brand config and enabled social channels (admin write only)."
+    }
+  }
+}

@@ -1,0 +1,509 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ─── Global Primitives ──────────────────────────────────────────────────
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'mukisachristiandaniel@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Pillar 1: Master Gate parent membership lookup with synchronous revocation
+    function isFacilityMember(facilityId) {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/facilities/$(facilityId)/members/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/facilities/$(facilityId)/members/$(request.auth.uid)).data.active == true;
+    }
+
+    function isFacilityAdmin(facilityId) {
+      return isFacilityMember(facilityId) &&
+        get(/databases/$(database)/documents/facilities/$(facilityId)/members/$(request.auth.uid)).data.role == 'facility_admin';
+    }
+
+    // ─── Entity Validation Blueprints (Matching firebase-blueprint.json) ────
+    function isValidAdminRole(data) {
+      return data.keys().hasAll(['uid', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'role', 'createdAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.role is string && data.role.size() <= 32 && data.role in ['super_admin'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidWorkspacePreference(data) {
+      return data.keys().hasAll(['ownerId', 'defaultModule', 'lastFacilityId', 'compactTables', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerId', 'defaultModule', 'lastFacilityId', 'compactTables', 'createdAt', 'updatedAt']) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.defaultModule is string && data.defaultModule.size() >= 2 && data.defaultModule.size() <= 40 && data.defaultModule.matches('^[a-z_]+$') &&
+        data.lastFacilityId is int && data.lastFacilityId >= 0 && data.lastFacilityId <= 1000000 &&
+        data.compactTables is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidShiftReminder(data) {
+      return data.keys().hasAll(['ownerId', 'facilityId', 'title', 'priority', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerId', 'facilityId', 'title', 'priority', 'status', 'createdAt', 'updatedAt']) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.facilityId is int && data.facilityId >= 0 && data.facilityId <= 1000000 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.priority is string && data.priority.size() <= 16 && data.priority in ['routine', 'urgent'] &&
+        data.status is string && data.status.size() <= 16 && data.status in ['open', 'done'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFacilityRecord(data) {
+      return data.keys().hasAll(['facilityCode', 'name', 'facilityType', 'sqlFacilityId', 'storageBucket', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['facilityCode', 'name', 'facilityType', 'sqlFacilityId', 'storageBucket', 'status', 'createdAt', 'updatedAt']) &&
+        data.facilityCode is string && data.facilityCode.size() >= 2 && data.facilityCode.size() <= 40 && data.facilityCode.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.facilityType is string && data.facilityType.size() <= 32 && data.facilityType in ['Hospital', 'Clinic', 'Medical Centre', 'Diagnostic Centre'] &&
+        data.sqlFacilityId is int && data.sqlFacilityId >= 1 && data.sqlFacilityId <= 1000000 &&
+        data.storageBucket is string && data.storageBucket.size() >= 3 && data.storageBucket.size() <= 128 &&
+        data.status is string && data.status.size() <= 24 && data.status in ['active', 'pending', 'suspended'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFacilityMember(data) {
+      return data.keys().hasAll(['uid', 'facilityId', 'role', 'active', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'facilityId', 'role', 'active', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.facilityId is string && data.facilityId.size() >= 1 && data.facilityId.size() <= 128 && data.facilityId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.role is string && data.role.size() <= 32 && data.role in ['facility_admin', 'doctor', 'nurse', 'pharmacist', 'lab_technician', 'cashier', 'receptionist', 'researcher', 'partner', 'viewer'] &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStorageFileMetadata(data) {
+      return data.keys().hasAll(['facilityId', 'uploadedBy', 'title', 'category', 'objectPath', 'mimeType', 'fileSizeBytes', 'accessLevel', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['facilityId', 'uploadedBy', 'title', 'category', 'objectPath', 'mimeType', 'fileSizeBytes', 'accessLevel', 'status', 'createdAt', 'updatedAt']) &&
+        data.facilityId is string && data.facilityId.size() >= 1 && data.facilityId.size() <= 128 && data.facilityId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.uploadedBy is string && data.uploadedBy.size() >= 1 && data.uploadedBy.size() <= 128 && data.uploadedBy.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.category is string && data.category.size() <= 32 && data.category in ['ehr_record', 'lab_report', 'imaging_dicom', 'prescription', 'consent_form', 'referral_letter', 'invoice_receipt', 'staff_credential', 'facility_media', 'backup_archive'] &&
+        data.objectPath is string && data.objectPath.size() >= 3 && data.objectPath.size() <= 300 &&
+        data.mimeType is string && data.mimeType.size() >= 3 && data.mimeType.size() <= 100 &&
+        data.fileSizeBytes is int && data.fileSizeBytes >= 0 && data.fileSizeBytes <= 52428800 &&
+        data.accessLevel is string && data.accessLevel.size() <= 32 && data.accessLevel in ['public_media', 'facility_internal', 'clinical_restricted'] &&
+        data.status is string && data.status.size() <= 16 && data.status in ['active', 'archived'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidQueueTicket(data) {
+      return data.keys().hasAll(['facilityId', 'ticketCode', 'departmentCode', 'priority', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['facilityId', 'ticketCode', 'departmentCode', 'priority', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.facilityId is string && data.facilityId.size() >= 1 && data.facilityId.size() <= 128 && data.facilityId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ticketCode is string && data.ticketCode.size() >= 2 && data.ticketCode.size() <= 24 && data.ticketCode.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.departmentCode is string && data.departmentCode.size() >= 2 && data.departmentCode.size() <= 16 && data.departmentCode.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.priority is string && data.priority.size() <= 16 && data.priority in ['routine', 'urgent', 'emergency'] &&
+        data.status is string && data.status.size() <= 16 && data.status in ['waiting', 'called', 'serving', 'completed', 'cancelled'] &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 && data.createdBy.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBedStatusItem(data) {
+      return data.keys().hasAll(['facilityId', 'wardName', 'bedNumber', 'bedType', 'status', 'updatedBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['facilityId', 'wardName', 'bedNumber', 'bedType', 'status', 'updatedBy', 'createdAt', 'updatedAt']) &&
+        data.facilityId is string && data.facilityId.size() >= 1 && data.facilityId.size() <= 128 && data.facilityId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.wardName is string && data.wardName.size() >= 2 && data.wardName.size() <= 80 &&
+        data.bedNumber is string && data.bedNumber.size() >= 1 && data.bedNumber.size() <= 24 && data.bedNumber.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.bedType is string && data.bedType.size() <= 24 && data.bedType in ['General', 'ICU', 'Maternity', 'Pediatric', 'Surgical'] &&
+        data.status is string && data.status.size() <= 16 && data.status in ['available', 'occupied', 'cleaning', 'maintenance'] &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 && data.updatedBy.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEmergencyAlert(data) {
+      return data.keys().hasAll(['facilityId', 'createdBy', 'alertType', 'severity', 'location', 'message', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['facilityId', 'createdBy', 'alertType', 'severity', 'location', 'message', 'status', 'createdAt', 'updatedAt']) &&
+        data.facilityId is string && data.facilityId.size() >= 1 && data.facilityId.size() <= 128 && data.facilityId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 && data.createdBy.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.alertType is string && data.alertType.size() <= 24 && data.alertType in ['triage', 'ambulance', 'blood_bank', 'pharmacy_stock', 'equipment', 'code_blue'] &&
+        data.severity is string && data.severity.size() <= 16 && data.severity in ['info', 'warning', 'critical'] &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 80 &&
+        data.message is string && data.message.size() >= 2 && data.message.size() <= 200 &&
+        data.status is string && data.status.size() <= 16 && data.status in ['active', 'acknowledged', 'resolved'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserNotification(data) {
+      return data.keys().hasAll(['facilityId', 'recipientId', 'category', 'title', 'message', 'isRead', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['facilityId', 'recipientId', 'category', 'title', 'message', 'isRead', 'createdAt', 'updatedAt']) &&
+        data.facilityId is string && data.facilityId.size() >= 1 && data.facilityId.size() <= 128 && data.facilityId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.recipientId is string && data.recipientId.size() >= 1 && data.recipientId.size() <= 128 && data.recipientId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.category is string && data.category.size() <= 24 && data.category in ['appointment', 'lab_result', 'pharmacy', 'billing', 'shift', 'system'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 280 &&
+        data.isRead is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAuditEvent(data) {
+      return data.keys().hasAll(['facilityId', 'actorId', 'action', 'resourceType', 'resourceId', 'summary', 'createdAt']) &&
+        data.keys().hasOnly(['facilityId', 'actorId', 'action', 'resourceType', 'resourceId', 'summary', 'createdAt']) &&
+        data.facilityId is string && data.facilityId.size() >= 1 && data.facilityId.size() <= 128 && data.facilityId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.actorId is string && data.actorId.size() >= 1 && data.actorId.size() <= 128 && data.actorId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.action is string && data.action.size() >= 2 && data.action.size() <= 64 && data.action.matches('^[A-Z0-9_]+$') &&
+        data.resourceType is string && data.resourceType.size() >= 2 && data.resourceType.size() <= 48 && data.resourceType.matches('^[a-z_]+$') &&
+        data.resourceId is string && data.resourceId.size() >= 1 && data.resourceId.size() <= 128 && data.resourceId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 240 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPublicSiteConfig(data) {
+      return data.keys().hasAll(['siteName', 'tagline', 'socialPlatforms', 'updatedAt']) &&
+        data.keys().hasOnly(['siteName', 'tagline', 'socialPlatforms', 'updatedAt']) &&
+        data.siteName is string && data.siteName.size() >= 2 && data.siteName.size() <= 80 &&
+        data.tagline is string && data.tagline.size() >= 2 && data.tagline.size() <= 160 &&
+        data.socialPlatforms is list && data.socialPlatforms.size() <= 15 &&
+        (data.socialPlatforms.size() == 0 || data.socialPlatforms[0] is string) &&
+        data.updatedAt is timestamp;
+    }
+
+    // ─── Top-Level Collections ──────────────────────────────────────────────
+    match /admins/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && isAdmin();
+      allow list: if false;
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidAdminRole(incoming()) &&
+        incoming().uid == userId &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(userId) && userId != request.auth.uid && isAdmin();
+    }
+
+    match /workspaces/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidWorkspacePreference(incoming()) &&
+        incoming().ownerId == userId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isOwner(userId) || isAdmin());
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidWorkspacePreference(incoming()) && (
+          isAdmin() || (
+            isOwner(userId) &&
+            incoming().ownerId == existing().ownerId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'defaultModule',
+              'lastFacilityId',
+              'compactTables',
+              'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    match /shift_reminders/{reminderId} {
+      allow get: if isVerifiedUser() && isValidId(reminderId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(reminderId) &&
+        isValidShiftReminder(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == 'open' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(reminderId) &&
+        isValidShiftReminder(incoming()) && (
+          isAdmin() || (
+            existing().ownerId == request.auth.uid &&
+            incoming().ownerId == existing().ownerId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            existing().status != 'done' && (
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+                incoming().status == 'done'
+              ) || (
+                incoming().diff(existing()).affectedKeys().hasOnly(['title', 'priority', 'updatedAt'])
+              )
+            )
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(reminderId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    match /public_site_config/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if false;
+      allow create: if isVerifiedUser() &&
+        isValidId(configId) &&
+        isValidPublicSiteConfig(incoming()) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(configId) &&
+        isValidPublicSiteConfig(incoming()) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(configId) && isAdmin();
+    }
+
+    // ─── Tenant Facility Root & Master-Gated Subcollections ─────────────────
+    match /facilities/{facilityId} {
+      allow get: if isVerifiedUser() && isValidId(facilityId) && (isFacilityMember(facilityId) || isAdmin());
+      allow list: if isVerifiedUser() && isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(facilityId) &&
+        isValidFacilityRecord(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(facilityId) &&
+        isValidFacilityRecord(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(facilityId) && isAdmin();
+
+      match /members/{userId} {
+        allow get: if isVerifiedUser() && isValidId(facilityId) && isValidId(userId) && (isOwner(userId) || isFacilityAdmin(facilityId) || isAdmin());
+        allow list: if isVerifiedUser() && (isFacilityAdmin(facilityId) || isAdmin());
+        allow create: if isVerifiedUser() &&
+          isValidId(facilityId) &&
+          isValidId(userId) &&
+          isValidFacilityMember(incoming()) &&
+          incoming().uid == userId &&
+          incoming().facilityId == facilityId &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (isAdmin() || isFacilityAdmin(facilityId));
+        allow update: if isVerifiedUser() &&
+          isValidId(facilityId) &&
+          isValidId(userId) &&
+          isValidFacilityMember(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().facilityId == existing().facilityId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isAdmin() || (
+              isFacilityAdmin(facilityId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['role', 'active', 'updatedAt'])
+            )
+          );
+        allow delete: if isVerifiedUser() && isValidId(facilityId) && isValidId(userId) && (isAdmin() || isFacilityAdmin(facilityId));
+      }
+
+      match /storage_files/{fileId} {
+        allow get: if isVerifiedUser() && isValidId(facilityId) && isValidId(fileId) && (isFacilityMember(facilityId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.facilityId == facilityId && (isFacilityMember(facilityId) || isAdmin());
+        allow create: if isVerifiedUser() &&
+          isValidId(facilityId) &&
+          isValidId(fileId) &&
+          isValidStorageFileMetadata(incoming()) &&
+          incoming().facilityId == facilityId &&
+          incoming().uploadedBy == request.auth.uid &&
+          incoming().status == 'active' &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (isFacilityMember(facilityId) || isAdmin());
+        allow update: if isVerifiedUser() &&
+          isValidId(facilityId) &&
+          isValidId(fileId) &&
+          isValidStorageFileMetadata(incoming()) && (
+            isAdmin() || (
+              isFacilityMember(facilityId) &&
+              incoming().facilityId == existing().facilityId &&
+              incoming().uploadedBy == existing().uploadedBy &&
+              incoming().objectPath == existing().objectPath &&
+              incoming().createdAt == existing().createdAt &&
+              incoming().updatedAt == request.time &&
+              existing().status != 'archived' && (
+                (
+                  incoming().diff(existing()).affectedKeys().hasOnly(['title', 'accessLevel', 'updatedAt']) &&
+                  (existing().uploadedBy == request.auth.uid || isFacilityAdmin(facilityId))
+                ) || (
+                  incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+                  incoming().status == 'archived' &&
+                  isFacilityAdmin(facilityId)
+                )
+              )
+            )
+          );
+        allow delete: if isVerifiedUser() && isValidId(facilityId) && isValidId(fileId) && (isAdmin() || isFacilityAdmin(facilityId));
+      }
+
+      match /queue_tickets/{ticketId} {
+        allow get: if isVerifiedUser() && isValidId(facilityId) && isValidId(ticketId) && (isFacilityMember(facilityId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.facilityId == facilityId && (isFacilityMember(facilityId) || isAdmin());
+        allow create: if isVerifiedUser() &&
+          isValidId(facilityId) &&
+          isValidId(ticketId) &&
+          isValidQueueTicket(incoming()) &&
+          incoming().facilityId == facilityId &&
+          incoming().createdBy == request.auth.uid &&
+          incoming().status == 'waiting' &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (isFacilityMember(facilityId) || isAdmin());
+        allow update: if isVerifiedUser() &&
+          isValidId(facilityId) &&
+          isValidId(ticketId) &&
+          isValidQueueTicket(incoming()) && (
+            isAdmin() || (
+              isFacilityMember(facilityId) &&
+              incoming().facilityId == existing().facilityId &&
+              incoming().createdBy == existing().createdBy &&
+              incoming().createdAt == existing().createdAt &&
+              incoming().updatedAt == request.time &&
+              !(existing().status in ['completed', 'cancelled']) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'priority', 'updatedAt'])
+            )
+          );
+        allow delete: if isVerifiedUser() && isValidId(facilityId) && isValidId(ticketId) && (isAdmin() || isFacilityAdmin(facilityId));
+      }
+
+      match /bed_status_board/{bedId} {
+        allow get: if isVerifiedUser() && isValidId(facilityId) && isValidId(bedId) && (isFacilityMember(facilityId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.facilityId == facilityId && (isFacilityMember(facilityId) || isAdmin());
+        allow create: if isVerifiedUser() &&
+          isValidId(facilityId) &&
+          isValidId(bedId) &&
+          isValidBedStatusItem(incoming()) &&
+          incoming().facilityId == facilityId &&
+          incoming().updatedBy == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (isFacilityMember(facilityId) || isAdmin());
+        allow update: if isVerifiedUser() &&
+          isValidId(facilityId) &&
+          isValidId(bedId) &&
+          isValidBedStatusItem(incoming()) && (
+            isAdmin() || (
+              isFacilityMember(facilityId) &&
+              incoming().facilityId == existing().facilityId &&
+              incoming().createdAt == existing().createdAt &&
+              incoming().updatedBy == request.auth.uid &&
+              incoming().updatedAt == request.time &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedBy', 'updatedAt'])
+            )
+          );
+        allow delete: if isVerifiedUser() && isValidId(facilityId) && isValidId(bedId) && (isAdmin() || isFacilityAdmin(facilityId));
+      }
+
+      match /emergency_alerts/{alertId} {
+        allow get: if isVerifiedUser() && isValidId(facilityId) && isValidId(alertId) && (isFacilityMember(facilityId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.facilityId == facilityId && (isFacilityMember(facilityId) || isAdmin());
+        allow create: if isVerifiedUser() &&
+          isValidId(facilityId) &&
+          isValidId(alertId) &&
+          isValidEmergencyAlert(incoming()) &&
+          incoming().facilityId == facilityId &&
+          incoming().createdBy == request.auth.uid &&
+          incoming().status == 'active' &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (isFacilityMember(facilityId) || isAdmin());
+        allow update: if isVerifiedUser() &&
+          isValidId(facilityId) &&
+          isValidId(alertId) &&
+          isValidEmergencyAlert(incoming()) && (
+            isAdmin() || (
+              isFacilityMember(facilityId) &&
+              incoming().facilityId == existing().facilityId &&
+              incoming().createdBy == existing().createdBy &&
+              incoming().createdAt == existing().createdAt &&
+              incoming().updatedAt == request.time &&
+              existing().status != 'resolved' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            )
+          );
+        allow delete: if isVerifiedUser() && isValidId(facilityId) && isValidId(alertId) && isAdmin();
+      }
+
+      match /notifications/{notificationId} {
+        allow get: if isVerifiedUser() && isValidId(facilityId) && isValidId(notificationId) && (existing().recipientId == request.auth.uid || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.recipientId == request.auth.uid && resource.data.facilityId == facilityId;
+        allow create: if isVerifiedUser() &&
+          isValidId(facilityId) &&
+          isValidId(notificationId) &&
+          isValidUserNotification(incoming()) &&
+          incoming().facilityId == facilityId &&
+          incoming().isRead == false &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (isFacilityAdmin(facilityId) || isAdmin());
+        allow update: if isVerifiedUser() &&
+          isValidId(facilityId) &&
+          isValidId(notificationId) &&
+          isValidUserNotification(incoming()) && (
+            isAdmin() || (
+              existing().recipientId == request.auth.uid &&
+              incoming().recipientId == existing().recipientId &&
+              incoming().facilityId == existing().facilityId &&
+              incoming().createdAt == existing().createdAt &&
+              incoming().updatedAt == request.time &&
+              incoming().isRead == true &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['isRead', 'updatedAt'])
+            )
+          );
+        allow delete: if isVerifiedUser() && isValidId(facilityId) && isValidId(notificationId) && (existing().recipientId == request.auth.uid || isAdmin());
+      }
+
+      match /audit_events/{eventId} {
+        allow get: if isVerifiedUser() && isValidId(facilityId) && isValidId(eventId) && (isFacilityAdmin(facilityId) || isAdmin());
+        allow list: if isVerifiedUser() && resource.data.facilityId == facilityId && (isFacilityAdmin(facilityId) || isAdmin());
+        allow create: if isVerifiedUser() &&
+          isValidId(facilityId) &&
+          isValidId(eventId) &&
+          isValidAuditEvent(incoming()) &&
+          incoming().facilityId == facilityId &&
+          incoming().actorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          (isFacilityMember(facilityId) || isAdmin());
+        // Append-only compliance log: updates and deletes strictly prohibited
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}
